@@ -8,6 +8,7 @@ use PrinsFrank\Container\Definition\DefinitionSet;
 use PrinsFrank\Container\Definition\Item\Singleton;
 use PrinsFrank\Container\Exception\InvalidArgumentException;
 
+/** @implements ServiceProviderInterface<Container> */
 final class ContainerProvider implements ServiceProviderInterface {
     #[Override]
     public function provides(string $identifier): bool {
@@ -19,7 +20,7 @@ final class ContainerProvider implements ServiceProviderInterface {
     public function register(string $identifier, DefinitionSet $resolvedSet, Container $container): void {
         $resolvedSet->add(
             new Singleton(
-                Container::class,
+                $identifier,
                 fn () => $container
             )
         );

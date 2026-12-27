@@ -15,7 +15,7 @@ use PrinsFrank\Container\ServiceProvider\ServiceProviderInterface;
 use Psr\Container\ContainerInterface;
 
 final class Container implements ContainerInterface {
-    /** @var list<ServiceProviderInterface> */
+    /** @var list<ServiceProviderInterface<*>> */
     private array $serviceProviders = [];
     private readonly DefinitionSet $resolvedSet;
 
@@ -47,6 +47,7 @@ final class Container implements ContainerInterface {
                 continue;
             }
 
+            /** @var ServiceProviderInterface<T> $serviceProvider */
             $serviceProvider->register($id, $this->resolvedSet, $this);
             if ($this->resolvedSet->has($id) === false) {
                 throw new InvalidServiceProviderException(sprintf('Provider "%s" said it would provide "%s" but after registering it is not resolvable', $serviceProvider::class, $id));
@@ -87,10 +88,12 @@ final class Container implements ContainerInterface {
         return false;
     }
 
+    /** @param ServiceProviderInterface<*> $serviceProvider */
     public function addServiceProvider(ServiceProviderInterface $serviceProvider): void {
         $this->serviceProviders[] = $serviceProvider;
     }
 
+    /** @param ServiceProviderInterface<*> ... $serviceProviders */
     public function addServiceProviders(ServiceProviderInterface... $serviceProviders): void {
         foreach ($serviceProviders as $serviceProvider) {
             $this->addServiceProvider($serviceProvider);
